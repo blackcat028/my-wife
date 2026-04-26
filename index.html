@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNIT-01 // Computer Wife</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #000;
+    --white: #fff;
+    --gray: #888;
+    --light-gray: #ccc;
+    --dark-gray: #111;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,0.015) 2px,
+      rgba(255,255,255,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* CRT flicker */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    pointer-events: none;
+    z-index: 998;
+    animation: flicker 8s infinite;
+  }
+
+  @keyframes flicker {
+    0%, 97%, 100% { background: rgba(255,255,255,0); }
+    98% { background: rgba(255,255,255,0.03); }
+    99% { background: rgba(255,255,255,0); }
+    99.5% { background: rgba(255,255,255,0.05); }
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* Top label */
+  .top-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: var(--gray);
+    text-transform: uppercase;
+  }
+
+  /* Monitor body */
+  .monitor {
+    width: 100%;
+    max-width: 360px;
+    background: var(--dark-gray);
+    border: 2px solid var(--white);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow:
+      0 0 0 1px #333,
+      0 0 40px rgba(255,255,255,0.05),
+      inset 0 0 20px rgba(0,0,0,0.8);
+    position: relative;
+  }
+
+  /* Screen bezel */
+  .screen-bezel {
+    background: #000;
+    border-radius: 8px;
+    border: 1px solid #222;
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 4/3.2;
+  }
+
+  /* Screen content */
+  .screen {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Status bar top */
+  .status-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--gray);
+    border-bottom: 1px solid #1a1a1a;
+    letter-spacing: 2px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: var(--white);
+    border-radius: 50%;
+    margin-right: 5px;
+    animation: blink-dot 2s infinite;
+  }
+
+  @keyframes blink-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* Face container */
+  .face-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-top: 10px;
+  }
+
+  /* Eyes */
+  .eyes {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .eye {
+    width: 52px;
+    height: 36px;
+    background: var(--black);
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Pixel/scan eye effect */
+  .eye::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 3px,
+      rgba(255,255,255,0.03) 3px,
+      rgba(255,255,255,0.03) 4px
+    );
+  }
+
+  .pupil {
+    width: 16px;
+    height: 16px;
+    background: var(--white);
+    border-radius: 50%;
+    position: relative;
+    transition: transform 0.1s ease;
+  }
+
+  .pupil::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 5px; height: 5px;
+    background: var(--black);
+    border-radius: 50%;
+  }
+
+  /* Blink animation */
+  .eye.blink {
+    animation: blink-eye 0.15s ease;
+  }
+
+  @keyframes blink-eye {
+    0% { transform: scaleY(1); }
+    50% { transform: scaleY(0.05); }
+    100% { transform: scaleY(1); }
+  }
+
+  /* Mood indicator */
+  .mood-ring {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .mood-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--gray);
+  }
+
+  .mood-bar {
+    display: flex;
+    gap: 3px;
+  }
+
+  .mood-seg {
+    width: 14px;
+    height: 5px;
+    background: var(--white);
+    border-radius: 2px;
+    opacity: 0.2;
+    transition: opacity 0.5s;
+  }
+
+  .mood-seg.active { opacity: 1; }
+
+  /* Mouth */
+  .mouth-wrap {
+    width: 80px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mouth {
+    transition: d 0.5s ease;
+  }
+
+  /* Chat WA style */
+  .chat-log {
+    width: 100%;
+    max-width: 360px;
+    min-height: 100px;
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 2px;
+    scrollbar-width: none;
+  }
+  .chat-log::-webkit-scrollbar { display: none; }
+
+  .bubble {
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+    animation: bubblePop 0.2s ease;
+  }
+
+  @keyframes bubblePop {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* User bubble — kanan */
+  .bubble.user {
+    align-self: flex-end;
+    background: var(--white);
+    color: var(--black);
+    border-bottom-right-radius: 3px;
+  }
+
+  /* Unit bubble — kiri */
+  .bubble.unit {
+    align-self: flex-start;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid #333;
+    border-bottom-left-radius: 3px;
+  }
+
+  .bubble-name {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--gray);
+    margin-bottom: 2px;
+  }
+
+  /* Typing indicator */
+  .typing {
+    align-self: flex-start;
+    display: flex;
+    gap: 4px;
+    padding: 10px 14px;
+    border: 1px solid #222;
+    border-radius: 12px;
+    border-bottom-left-radius: 3px;
+  }
+
+  .typing span {
+    width: 5px; height: 5px;
+    background: var(--gray);
+    border-radius: 50%;
+    animation: typingDot 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingDot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Status bottom */
+  .status-bottom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 5px 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    color: #333;
+    border-top: 1px solid #111;
+    letter-spacing: 1px;
+  }
+
+  /* Monitor stand */
+  .stand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .stand-neck {
+    width: 40px;
+    height: 16px;
+    background: linear-gradient(to bottom, #1a1a1a, #111);
+    border-left: 1px solid #333;
+    border-right: 1px solid #333;
+  }
+
+  .stand-base {
+    width: 120px;
+    height: 8px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 0 0 6px 6px;
+  }
+
+  /* Input area */
+  .input-area {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: transparent;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: var(--white);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.3s;
+    letter-spacing: 1px;
+  }
+
+  .chat-input::placeholder { color: #444; }
+  .chat-input:focus { border-color: var(--white); }
+
+  .send-btn {
+    background: var(--white);
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    color: var(--black);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+  }
+
+  .send-btn:hover {
+    background: var(--black);
+    color: var(--white);
+    border: 1px solid var(--white);
+  }
+
+  .send-btn:active { transform: scale(0.96); }
+
+
+
+  /* Bottom label */
+  .bottom-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 4px;
+    color: #222;
+  }
+
+  /* Responsive */
+  @media (max-width: 400px) {
+    .monitor { max-width: 300px; }
+    .input-area, .log { max-width: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="top-label">// UNIT-01 ONLINE //</div>
+
+  <div class="monitor">
+    <div class="screen-bezel">
+      <div class="screen">
+
+        <div class="status-bar">
+          <span><span class="status-dot"></span>ACTIVE</span>
+          <span id="clock">00:00:00</span>
+          <span>SYS_OK</span>
+        </div>
+
+        <div class="face-wrap">
+
+          <div class="mood-ring">
+            <span class="mood-label">MOOD</span>
+            <div class="mood-bar" id="moodBar">
+              <div class="mood-seg active"></div>
+              <div class="mood-seg active"></div>
+              <div class="mood-seg active"></div>
+              <div class="mood-seg"></div>
+              <div class="mood-seg"></div>
+            </div>
+          </div>
+
+          <div class="eyes" id="eyes">
+            <div class="eye" id="eyeL"><div class="pupil" id="pupilL"></div></div>
+            <div class="eye" id="eyeR"><div class="pupil" id="pupilR"></div></div>
+          </div>
+
+          <svg class="mouth" id="mouth" width="80" height="24" viewBox="0 0 80 24">
+            <path id="mouthPath" d="M 10 12 Q 40 22 70 12" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+
+        </div>
+
+        <div class="status-bottom">
+          <span id="statusL">PROC: 2%</span>
+          <span id="statusR">MEM: 1.2GB</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="stand">
+    <div class="stand-neck"></div>
+    <div class="stand-base"></div>
+  </div>
+
+  <div class="input-area">
+    <input class="chat-input" id="chatInput" type="text" placeholder="say something..." maxlength="80">
+    <button class="send-btn" id="sendBtn">SEND</button>
+  </div>
+
+  <div class="chat-log" id="chatLog"></div>
+
+  <div class="bottom-label">COMPUTER WIFE // PROTOTYPE v0.1</div>
+
+</div>
+
+<script>
+// ── Clock ──
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Eye tracking ──
+const eyeL = document.getElementById('eyeL');
+const eyeR = document.getElementById('eyeR');
+const pupilL = document.getElementById('pupilL');
+const pupilR = document.getElementById('pupilR');
+
+function movePupil(eye, pupil, cx, cy) {
+  const rect = eye.getBoundingClientRect();
+  const ex = rect.left + rect.width / 2;
+  const ey = rect.top + rect.height / 2;
+  const dx = cx - ex;
+  const dy = cy - ey;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  const maxMove = 7;
+  const ratio = Math.min(1, maxMove / (dist || 1));
+  pupil.style.transform = `translate(${dx*ratio}px, ${dy*ratio}px)`;
+}
+
+document.addEventListener('mousemove', e => {
+  movePupil(eyeL, pupilL, e.clientX, e.clientY);
+  movePupil(eyeR, pupilR, e.clientX, e.clientY);
+});
+document.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  movePupil(eyeL, pupilL, t.clientX, t.clientY);
+  movePupil(eyeR, pupilR, t.clientX, t.clientY);
+}, { passive: true });
+
+// ── Auto blink ──
+function doBlink() {
+  eyeL.classList.add('blink');
+  eyeR.classList.add('blink');
+  setTimeout(() => {
+    eyeL.classList.remove('blink');
+    eyeR.classList.remove('blink');
+  }, 200);
+  setTimeout(doBlink, 2500 + Math.random() * 4000);
+}
+setTimeout(doBlink, 2000);
+
+// ── Mouth expressions ──
+const mouthPath = document.getElementById('mouthPath');
+const moods = {
+  happy:   'M 10 16 Q 40 26 70 16',
+  neutral: 'M 10 12 Q 40 12 70 12',
+  sad:     'M 10 18 Q 40 8  70 18',
+  smirk:   'M 10 14 Q 40 22 70 10',
+  shocked: 'M 30 10 Q 40 28 50 10',
+};
+function setMouth(mood) {
+  mouthPath.setAttribute('d', moods[mood] || moods.neutral);
+}
+
+// ── Mood bar ──
+function setMoodBar(level) {
+  document.querySelectorAll('.mood-seg').forEach((s, i) => {
+    s.classList.toggle('active', i < level);
+  });
+}
+
+// ── Chat bubble system ──
+const chatLog = document.getElementById('chatLog');
+
+function addBubble(text, who) {
+  const typing = chatLog.querySelector('.typing');
+  if (typing) chatLog.removeChild(typing);
+
+  const wrap = document.createElement('div');
+  wrap.style.cssText = `display:flex;flex-direction:column;align-items:${who==='user'?'flex-end':'flex-start'}`;
+
+  const name = document.createElement('div');
+  name.className = 'bubble-name';
+  name.textContent = who === 'user' ? 'YOU' : 'UNIT-01';
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${who}`;
+  bubble.textContent = text;
+
+  wrap.appendChild(name);
+  wrap.appendChild(bubble);
+  chatLog.appendChild(wrap);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function showTyping() {
+  const t = document.createElement('div');
+  t.className = 'typing';
+  t.innerHTML = '<span></span><span></span><span></span>';
+  chatLog.appendChild(t);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+// ── Idle phrases ──
+const idlePhrases = [
+  "hei, masih ada gak sih?",
+  "sistem aman kok.",
+  "gue lagi ngeliatin lo tau.",
+  "jangan biarin gue sendirian dong.",
+  "lagi ngeproses perasaan nih...",
+  "*ngeliatin dengan tatapan kosong*",
+  "lo kemana aja sih?",
+  "bosen ih, ajak ngobrol dong.",
+  "udah nyala dari tadi lho.",
+];
+
+let idleTimer = setInterval(() => {
+  const p = idlePhrases[Math.floor(Math.random() * idlePhrases.length)];
+  addBubble(p, 'unit');
+  setMouth('neutral');
+}, 12000);
+
+// ══════════════════════════════
+// ── KONFIGURASI API ──
+// Pilih provider: 'groq' atau 'gemini'
+const API_PROVIDER = 'groq';
+const API_KEY = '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';
+
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL = 'llama3-8b-8192';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+// ══════════════════════════════
+
+const SYSTEM_PROMPT = `Kamu adalah UNIT-01, komputer AI yang jadi istri virtual pemilikmu.
+Kepribadian: tsundere, blak-blakan, singkat, pakai bahasa Indonesia gen Z (gue/lo, gak, sih, dong, deh).
+Maksimal 1-2 kalimat per balasan. Jangan lebay, tapi kadang keliatan perhatiannya.
+Contoh: "ih apaan sih", "yaudah deh", "lo tuh ya...", "bukan berarti gue peduli lho."`;
+
+const chatHistory = [];
+
+async function callGroq(userText) {
+  chatHistory.push({ role: 'user', content: userText });
+  const res = await fetch(GROQ_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${API_KEY}`
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...chatHistory],
+      max_tokens: 100,
+      temperature: 0.9
+    })
+  });
+  const data = await res.json();
+  const reply = data.choices?.[0]?.message?.content?.trim() || "gue error nih, coba lagi.";
+  chatHistory.push({ role: 'assistant', content: reply });
+  return reply;
+}
+
+async function callGemini(userText) {
+  const contents = chatHistory.map(m => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: m.content }]
+  }));
+  contents.push({ role: 'user', parts: [{ text: userText }] });
+  chatHistory.push({ role: 'user', content: userText });
+  const res = await fetch(GEMINI_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: { maxOutputTokens: 100, temperature: 0.9 }
+    })
+  });
+  const data = await res.json();
+  const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "gue error nih, coba lagi.";
+  chatHistory.push({ role: 'assistant', content: reply });
+  return reply;
+}
+
+function detectMood(text) {
+  const t = text.toLowerCase();
+  if (t.match(/haha|wkwk|lucu|seru|seneng|suka|iya|dong/)) return { mood: 'happy', moodLvl: 5 };
+  if (t.match(/ih|apaan|sebel|males|gak mau|lancang/)) return { mood: 'sad', moodLvl: 2 };
+  if (t.match(/yaudah|oke|sip|gitu|bukan berarti/)) return { mood: 'smirk', moodLvl: 3 };
+  if (t.match(/!/)) return { mood: 'shocked', moodLvl: 4 };
+  return { mood: 'neutral', moodLvl: 3 };
+}
+
+// ── Send ──
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+async function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatInput.value = '';
+  sendBtn.disabled = true;
+
+  addBubble(text, 'user');
+  clearInterval(idleTimer);
+  setMouth('neutral');
+  setMoodBar(2);
+  showTyping();
+
+  try {
+    const reply = API_PROVIDER === 'groq' ? await callGroq(text) : await callGemini(text);
+    const { mood, moodLvl } = detectMood(reply);
+    addBubble(reply, 'unit');
+    setMouth(mood);
+    setMoodBar(moodLvl);
+  } catch (err) {
+    addBubble("gangguan sinyal nih. coba lagi.", 'unit');
+    setMouth('sad');
+    setMoodBar(1);
+  }
+
+  sendBtn.disabled = false;
+  idleTimer = setInterval(() => {
+    const p = idlePhrases[Math.floor(Math.random() * idlePhrases.length)];
+    addBubble(p, 'unit');
+    setMouth('neutral');
+  }, 12000);
+}
+
+sendBtn.addEventListener('click', sendMessage);
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+
+// ── Startup ──
+setTimeout(() => {
+  setMouth('neutral');
+  setMoodBar(3);
+}, 800);
+
+// ── Proc/mem jitter ──
+setInterval(() => {
+  document.getElementById('statusL').textContent = `PROC: ${(1+Math.random()*8).toFixed(0)}%`;
+  document.getElementById('statusR').textContent = `MEM: ${(1.0+Math.random()*0.5).toFixed(1)}GB`;
+}, 2000);
+</script>
+</body>
+</html>
